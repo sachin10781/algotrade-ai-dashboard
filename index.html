@@ -1,52 +1,910 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AlgoTrade AI — Paper Trading Terminal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoTrade AI - Paper Trading Terminal</title>
+
 <style>
-:root{--bg:#080d17;--panel:#101827;--panel2:#131f31;--line:#223149;--muted:#8da0ba;--text:#e8eef8;--green:#29d391;--red:#ff657a;--amber:#f3bd58;--blue:#67a8ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% -10%,#172844 0,transparent 32%),var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0a1120ed;backdrop-filter:blur(12px);z-index:5}
-.brand{display:flex;gap:12px;align-items:center}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#2d8cff,#26d39a);display:grid;place-items:center;font-weight:900;color:#06111d}.brand h1{font-size:17px;margin:0}.sub{color:var(--muted);font-size:11px;margin-top:3px}.pill{border:1px solid #275b4b;background:#102b27;color:var(--green);padding:6px 10px;border-radius:30px;font-size:11px;font-weight:700}
-main{max-width:1440px;margin:auto;padding:22px;display:grid;gap:16px}.topline{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.topline h2{margin:0;font-size:22px}.muted{color:var(--muted)}.small{font-size:11px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(180deg,#121e30,#0f1827);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}.metric-label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}.metric{font-size:25px;font-weight:750;margin:8px 0 4px;font-variant-numeric:tabular-nums}.positive{color:var(--green)}.negative{color:var(--red)}.amber{color:var(--amber)}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);gap:14px}.charthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.charthead h3,.card h3{font-size:14px;margin:0 0 12px}.tabs{display:flex;gap:5px}.tabs button,button,select,input{font:inherit}.tabs button{background:#18263b;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:8px;cursor:pointer}.tabs button.active{background:#1c4770;color:#fff;border-color:#347dc1}canvas{width:100%;height:300px;display:block}.chartfoot{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.signals{display:grid;gap:9px}.signal{display:flex;justify-content:space-between;border-bottom:1px solid #1d2a3e;padding:8px 0}.signal:last-child{border:0}.signal b{font-variant-numeric:tabular-nums}.badge{border-radius:20px;padding:4px 8px;font-size:10px;font-weight:800}.bear{color:#ff8191;background:#3a1c2a}.bull{color:#4ce0a7;background:#12392f}.neutral{color:#f2c66f;background:#3b2f18}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:750;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.buy{background:#16a875;color:#041b14}.sell{background:#d84f68;color:white}.ghost{background:#1a2b43;color:#dce8f8;border:1px solid #2b405e}.formrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.formrow label{font-size:11px;color:var(--muted)}input,select{background:#0b1422;border:1px solid #2a3b55;border-radius:8px;color:var(--text);padding:9px;min-width:90px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:10px;border-bottom:1px solid #1d2a3e;font-size:12px}th{color:var(--muted);font-weight:600}.empty{text-align:center;color:var(--muted);padding:22px}.notice{border:1px solid #5a4826;background:#251f13;color:#e9c879;border-radius:12px;padding:12px;font-size:12px;line-height:1.5}.footer{color:#6f829d;text-align:center;font-size:11px;padding:8px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:520px){main{padding:12px}.grid{gap:8px}.metric{font-size:20px}header{padding:12px}.topline h2{font-size:18px}}
-</style></head>
+:root {
+  --bg:#080d17;
+  --panel:#101827;
+  --line:#223149;
+  --muted:#8da0ba;
+  --text:#e8eef8;
+  --green:#29d391;
+  --red:#ff657a;
+  --amber:#f3bd58;
+  --blue:#67a8ff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:radial-gradient(circle at 20% -10%,#172844 0,transparent 32%),var(--bg);
+  color:var(--text);
+  font:14px Arial,sans-serif;
+}
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 24px;
+  border-bottom:1px solid var(--line);
+  background:#0a1120;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.brand { display:flex;align-items:center;gap:12px; }
+.logo {
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,#2d8cff,#26d39a);
+  display:grid;place-items:center;
+  font-weight:900;color:#06111d;
+}
+h1 { font-size:17px;margin:0; }
+.sub { color:var(--muted);font-size:11px;margin-top:3px; }
+.pill {
+  border:1px solid #275b4b;
+  background:#102b27;
+  color:var(--green);
+  padding:7px 11px;
+  border-radius:30px;
+  font-size:11px;
+  font-weight:bold;
+}
+main {
+  max-width:1440px;
+  margin:auto;
+  padding:22px;
+  display:grid;
+  gap:16px;
+}
+.topline,.charthead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.topline h2 { margin:0;font-size:22px; }
+.muted { color:var(--muted); }
+.small { font-size:11px; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.card {
+  background:linear-gradient(180deg,#121e30,#0f1827);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:15px;
+  min-width:0;
+}
+.metric-label {
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+}
+.metric {
+  font-size:25px;
+  font-weight:750;
+  margin:8px 0 4px;
+  font-variant-numeric:tabular-nums;
+}
+.positive { color:var(--green); }
+.negative { color:var(--red); }
+.amber { color:var(--amber); }
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(280px,.85fr);
+  gap:14px;
+}
+.charthead h3,.card h3 {
+  font-size:14px;
+  margin:0 0 12px;
+}
+.formrow,.actions,.tabs {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.tabs button,button,select,input { font:inherit; }
+.tabs button {
+  background:#18263b;
+  color:var(--muted);
+  border:1px solid var(--line);
+  padding:7px 11px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.tabs button.active {
+  background:#1c4770;
+  color:white;
+  border-color:#347dc1;
+}
+canvas {
+  width:100%;
+  height:300px;
+  display:block;
+}
+.chartfoot {
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:8px;
+}
+.dot {
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  margin-right:5px;
+}
+.signals { display:grid;gap:9px; }
+.signal {
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #1d2a3e;
+  padding:8px 0;
+}
+.signal:last-child { border:0; }
+.signal b { font-variant-numeric:tabular-nums; }
+.badge {
+  border-radius:20px;
+  padding:4px 8px;
+  font-size:10px;
+  font-weight:800;
+}
+.bear { color:#ff8191;background:#3a1c2a; }
+.bull { color:#4ce0a7;background:#12392f; }
+.neutral { color:#f2c66f;background:#3b2f18; }
+.btn {
+  border:0;
+  border-radius:9px;
+  padding:10px 13px;
+  font-weight:750;
+  cursor:pointer;
+}
+.btn:disabled { opacity:.45;cursor:not-allowed; }
+.buy { background:#16a875;color:#041b14; }
+.sell { background:#d84f68;color:white; }
+.ghost {
+  background:#1a2b43;
+  color:#dce8f8;
+  border:1px solid #2b405e;
+}
+.formrow label {
+  font-size:11px;
+  color:var(--muted);
+}
+input,select {
+  background:#0b1422;
+  border:1px solid #2a3b55;
+  border-radius:8px;
+  color:var(--text);
+  padding:9px;
+  min-width:90px;
+}
+.tablewrap { overflow:auto; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  white-space:nowrap;
+}
+th,td {
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid #1d2a3e;
+  font-size:12px;
+}
+th { color:var(--muted);font-weight:600; }
+.empty {
+  text-align:center;
+  color:var(--muted);
+  padding:22px;
+}
+.notice {
+  border:1px solid #5a4826;
+  background:#251f13;
+  color:#e9c879;
+  border-radius:12px;
+  padding:12px;
+  font-size:12px;
+  line-height:1.5;
+}
+.footer {
+  color:#6f829d;
+  text-align:center;
+  font-size:11px;
+  padding:8px;
+}
+@media(max-width:900px) {
+  .grid { grid-template-columns:repeat(2,1fr); }
+  .layout { grid-template-columns:1fr; }
+}
+@media(max-width:520px) {
+  main { padding:12px; }
+  .grid { gap:8px; }
+  .metric { font-size:20px; }
+  header { padding:12px; }
+  .topline h2 { font-size:18px; }
+}
+</style>
+</head>
+
 <body>
-<header><div class="brand"><div class="logo">AT</div><div><h1>AlgoTrade AI</h1><div class="sub">MARKET ANALYSIS & PAPER TRADING</div></div></div><div class="pill">● PAPER MODE · NO LIVE ORDERS</div></header>
+
+<header>
+  <div class="brand">
+    <div class="logo">AT</div>
+    <div>
+      <h1>AlgoTrade AI</h1>
+      <div class="sub">MARKET ANALYSIS & PAPER TRADING</div>
+    </div>
+  </div>
+  <div class="pill">● PAPER MODE · NO LIVE ORDERS</div>
+</header>
+
 <main>
-<div class="topline"><div><h2>Trading overview</h2><div class="muted small">Simulated market feed · Built for strategy development</div></div><div class="formrow"><label>INDEX</label><select id="index"><option>NIFTY 50</option><option>BANK NIFTY</option><option>FINNIFTY</option></select><label>TIMEFRAME</label><select id="tf"><option>5m</option><option selected>15m</option><option>30m</option></select><button class="btn ghost" id="refresh">Refresh simulation</button></div></div>
+
+<div class="topline">
+  <div>
+    <h2>Trading overview</h2>
+    <div class="muted small">Market API · Technical analysis · Paper trading</div>
+    <div id="apiStatus" class="muted small">Connecting to backend...</div>
+  </div>
+
+  <div class="formrow">
+    <label>INDEX</label>
+    <select id="index">
+      <option>NIFTY 50</option>
+      <option>BANK NIFTY</option>
+      <option>FINNIFTY</option>
+    </select>
+
+    <label>TIMEFRAME</label>
+    <select id="tf">
+      <option>5m</option>
+      <option selected>15m</option>
+      <option>30m</option>
+    </select>
+
+    <button class="btn ghost" id="refresh">Refresh market data</button>
+  </div>
+</div>
+
 <section class="grid">
-<div class="card"><div class="metric-label">Index price · simulated</div><div class="metric" id="price">25,078.65</div><div class="small negative" id="change">−0.78% today</div></div>
-<div class="card"><div class="metric-label">Market bias</div><div class="metric amber" id="bias">NEUTRAL</div><div class="small muted" id="biasNote">Waiting for confirmation</div></div>
-<div class="card"><div class="metric-label">Paper cash</div><div class="metric" id="cash">₹50,000</div><div class="small muted">Starting virtual balance</div></div>
-<div class="card"><div class="metric-label">Open paper P&L</div><div class="metric" id="pnl">₹0.00</div><div class="small muted" id="openCount">0 open positions</div></div>
+
+  <div class="card">
+    <div class="metric-label">Index price</div>
+    <div class="metric" id="price">--</div>
+    <div class="small muted" id="change">Waiting for API</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Market bias</div>
+    <div class="metric amber" id="bias">NEUTRAL</div>
+    <div class="small muted" id="biasNote">Waiting for confirmation</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Paper cash</div>
+    <div class="metric" id="cash">₹50,000</div>
+    <div class="small muted">Starting virtual balance</div>
+  </div>
+
+  <div class="card">
+    <div class="metric-label">Open paper P&L</div>
+    <div class="metric" id="pnl">₹0.00</div>
+    <div class="small muted" id="openCount">0 open positions</div>
+  </div>
+
 </section>
+
 <div class="layout">
-<div class="card"><div class="charthead"><h3>Price action · candlestick view</h3><div class="tabs"><button class="active" data-chart="candles">Candles</button><button data-chart="line">Line</button></div></div><canvas id="chart" width="900" height="340"></canvas><div class="chartfoot"><span><i class="dot" style="background:#29d391"></i>Bull candle</span><span><i class="dot" style="background:#ff657a"></i>Bear candle</span><span><i class="dot" style="background:#67a8ff"></i>EMA 9</span><span><i class="dot" style="background:#f3bd58"></i>EMA 21</span></div></div>
-<div class="card"><h3>Technical readings</h3><div class="signals" id="readings"></div><div class="notice" id="interpretation" style="margin-top:12px">This workspace uses sample data. Connect a licensed live feed before relying on signals.</div></div>
+
+  <div class="card">
+    <div class="charthead">
+      <h3>Price action · candlestick view</h3>
+      <div class="tabs">
+        <button class="active" data-chart="candles">Candles</button>
+        <button data-chart="line">Line</button>
+      </div>
+    </div>
+
+    <canvas id="chart" width="900" height="340"></canvas>
+
+    <div class="chartfoot">
+      <span><i class="dot" style="background:#29d391"></i>Bull candle</span>
+      <span><i class="dot" style="background:#ff657a"></i>Bear candle</span>
+      <span><i class="dot" style="background:#67a8ff"></i>EMA 9</span>
+      <span><i class="dot" style="background:#f3bd58"></i>EMA 21</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Technical readings</h3>
+    <div class="signals" id="readings"></div>
+    <div class="notice" id="interpretation" style="margin-top:12px">
+      Waiting for market data.
+    </div>
+  </div>
+
 </div>
+
 <div class="layout">
-<div class="card"><h3>Paper trade ticket</h3><div class="formrow" style="margin-bottom:12px"><label>CONTRACT</label><select id="contract"><option>NIFTY CE</option><option>NIFTY PE</option><option>BANKNIFTY CE</option><option>BANKNIFTY PE</option><option>FINNIFTY CE</option><option>FINNIFTY PE</option></select><label>STRIKE</label><input id="strike" type="number" value="25300" step="50" style="width:95px"><label>LOTS</label><input id="lots" type="number" value="1" min="1" max="5" style="width:65px"></div><div class="formrow" style="margin-bottom:14px"><label>SIMULATED PREMIUM ₹</label><input id="premium" type="number" value="83" min="0.05" step=".05"><label>LOT SIZE</label><input id="lotSize" type="number" value="65" min="1" style="width:75px"></div><div class="actions"><button class="btn buy" id="buy">＋ Paper buy</button><button class="btn sell" id="closeAll">Close all paper positions</button></div><div class="small muted" style="margin-top:10px">Orders are simulated locally in this browser. No broker connection or real-money order is made.</div></div>
-<div class="card"><h3>Risk controls</h3><div class="formrow" style="margin-bottom:10px"><label>MAX DAILY LOSS ₹</label><input id="maxLoss" type="number" value="1000" min="100"></div><div class="formrow" style="margin-bottom:10px"><label>STOP LOSS %</label><input id="sl" type="number" value="20" min="1" max="90"><label>TARGET %</label><input id="target" type="number" value="30" min="1" max="300"></div><div class="notice">Paper risk gate: new simulated trades are blocked after realised losses reach the configured daily limit. Stop/target levels are monitored when you refresh or simulate a price update.</div></div>
+
+  <div class="card">
+    <h3>Paper trade ticket</h3>
+
+    <div class="formrow" style="margin-bottom:12px">
+      <label>CONTRACT</label>
+      <select id="contract">
+        <option>NIFTY CE</option>
+        <option>NIFTY PE</option>
+        <option>BANKNIFTY CE</option>
+        <option>BANKNIFTY PE</option>
+        <option>FINNIFTY CE</option>
+        <option>FINNIFTY PE</option>
+      </select>
+
+      <label>STRIKE</label>
+      <input id="strike" type="number" value="25300" step="50" style="width:95px">
+
+      <label>LOTS</label>
+      <input id="lots" type="number" value="1" min="1" max="5" style="width:65px">
+    </div>
+
+    <div class="formrow" style="margin-bottom:14px">
+      <label>SIMULATED PREMIUM ₹</label>
+      <input id="premium" type="number" value="83" min="0.05" step=".05">
+
+      <label>LOT SIZE</label>
+      <input id="lotSize" type="number" value="65" min="1" style="width:75px">
+    </div>
+
+    <div class="actions">
+      <button class="btn buy" id="buy">＋ Paper buy</button>
+      <button class="btn sell" id="closeAll">Close all positions</button>
+    </div>
+
+    <div class="small muted" style="margin-top:10px">
+      Orders are simulated locally. No broker connection or real-money order is made.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Risk controls</h3>
+
+    <div class="formrow" style="margin-bottom:10px">
+      <label>MAX DAILY LOSS ₹</label>
+      <input id="maxLoss" type="number" value="1000" min="100">
+    </div>
+
+    <div class="formrow" style="margin-bottom:10px">
+      <label>STOP LOSS %</label>
+      <input id="sl" type="number" value="20" min="1" max="90">
+
+      <label>TARGET %</label>
+      <input id="target" type="number" value="30" min="1" max="300">
+    </div>
+
+    <div class="notice">
+      Daily realised-loss gate is enabled. Automatic stop-loss and target execution are not enabled in this version.
+    </div>
+  </div>
+
 </div>
-<div class="card"><div class="charthead"><h3>Open positions</h3><span class="muted small" id="positionMeta">No positions</span></div><div class="tablewrap"><table><thead><tr><th>Contract</th><th>Qty</th><th>Entry ₹</th><th>Mark ₹</th><th>Unrealised P&L</th><th>Action</th></tr></thead><tbody id="positions"><tr><td colspan="6" class="empty">No paper positions yet</td></tr></tbody></table></div></div>
-<div class="card"><h3>Trade journal</h3><div class="tablewrap"><table><thead><tr><th>Time</th><th>Action</th><th>Contract</th><th>Price</th><th>Qty</th><th>Realised P&L</th></tr></thead><tbody id="journal"><tr><td colspan="6" class="empty">Your simulated trades will appear here</td></tr></tbody></table></div></div>
-<div class="footer">AlgoTrade AI starter · Sample/simulated data only · Not investment advice · Not connected to Angel One or NSE</div>
+
+<div class="card">
+  <div class="charthead">
+    <h3>Open positions</h3>
+    <span class="muted small" id="positionMeta">No positions</span>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Contract</th>
+          <th>Qty</th>
+          <th>Entry ₹</th>
+          <th>Mark ₹</th>
+          <th>Unrealised P&L</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="positions">
+        <tr><td colspan="6" class="empty">No paper positions yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Trade journal</h3>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Action</th>
+          <th>Contract</th>
+          <th>Price</th>
+          <th>Qty</th>
+          <th>Realised P&L</th>
+        </tr>
+      </thead>
+      <tbody id="journal">
+        <tr><td colspan="6" class="empty">Your simulated trades will appear here</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  AlgoTrade AI · Sample/simulated data · Not connected to Angel One or NSE · Not investment advice
+</div>
+
 </main>
+
 <script>
-const $=id=>document.getElementById(id);let candles=[],positions=[],journal=[],cash=50000,realised=0,chartMode='candles',last=25078.65;
-function rnd(a,b){return a+Math.random()*(b-a)}function fmt(n){return n.toLocaleString('en-IN',{maximumFractionDigits:2})}
-function makeData(){let p=25078.65;candles=[];for(let i=0;i<64;i++){let o=p,c=o+rnd(-48,43),h=Math.max(o,c)+rnd(5,24),l=Math.min(o,c)-rnd(5,24);candles.push({o,h,l,c});p=c}last=p}
-function ema(period){let k=2/(period+1),v=candles[0].c;return candles.map((x,i)=>{v=i===0?x.c:x.c*k+v*(1-k);return v})}
-function rsi(){let gains=0,loss=0;for(let i=candles.length-14;i<candles.length;i++){let d=candles[i].c-candles[i-1].c;if(d>0)gains+=d;else loss-=d}return loss===0?100:100-100/(1+(gains/14)/(loss/14))}
-function draw(){let c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let vals=candles.flatMap(x=>[x.h,x.l]),min=Math.min(...vals)-20,max=Math.max(...vals)+20,py=v=>h-24-(v-min)/(max-min)*(h-42),step=w/candles.length;ctx.strokeStyle='#203149';ctx.lineWidth=1;for(let i=0;i<5;i++){let y=15+i*(h-40)/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillStyle='#7890ad';ctx.font='11px sans-serif';ctx.fillText((max-(max-min)*i/4).toFixed(0),5,y-3)}
-let e9=ema(9),e21=ema(21);if(chartMode==='line'){ctx.beginPath();candles.forEach((x,i)=>{let xx=i*step+step/2;i?ctx.lineTo(xx,py(x.c)):ctx.moveTo(xx,py(x.c))});ctx.strokeStyle='#d8e6fa';ctx.lineWidth=2;ctx.stroke()}else candles.forEach((x,i)=>{let xx=i*step+step/2,col=x.c>=x.o?'#29d391':'#ff657a';ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(xx,py(x.h));ctx.lineTo(xx,py(x.l));ctx.stroke();let top=py(Math.max(x.o,x.c)),bot=py(Math.min(x.o,x.c));ctx.fillRect(xx-step*.28,top,step*.56,Math.max(2,bot-top))});
-[e9,e21].forEach((arr,j)=>{ctx.beginPath();arr.forEach((v,i)=>{let xx=i*step+step/2;i?ctx.lineTo(xx,py(v)):ctx.moveTo(xx,py(v))});ctx.strokeStyle=j?'#f3bd58':'#67a8ff';ctx.lineWidth=1.7;ctx.stroke()})}
-function analyse(){let e9=ema(9).at(-1),e21=ema(21).at(-1),r=rsi(),up=candles.slice(-10).filter(x=>x.c>=x.o).length,trend=e9>e21&&last>e9?'BULLISH':e9<e21&&last<e9?'BEARISH':'NEUTRAL';$('price').textContent=fmt(last);$('bias').textContent=trend;$('bias').className='metric '+(trend==='BULLISH'?'positive':trend==='BEARISH'?'negative':'amber');$('biasNote').textContent=trend==='NEUTRAL'?'Mixed signals — wait for confirmation':trend+' momentum in sample feed';$('change').textContent=(last-25078.65>=0?'+':'')+((last/25078.65-1)*100).toFixed(2)+'% vs sample baseline';$('change').className='small '+(last>=25078.65?'positive':'negative');let vwap=candles.reduce((s,x)=>s+x.c,0)/candles.length;let rows=[['EMA 9',fmt(e9),e9>e21?'Bullish':'Bearish'],['EMA 21',fmt(e21),'Reference'],['RSI (14)',r.toFixed(1),r>55?'Bullish':r<45?'Bearish':'Neutral'],['VWAP proxy',fmt(vwap),last>vwap?'Above':'Below'],['Recent green candles',up+'/10',up>=7?'Buyers active':up<=3?'Sellers active':'Mixed']];$('readings').innerHTML=rows.map(x=>`<div class="signal"><span>${x[0]}</span><b>${x[1]} <span class="muted small">${x[2]}</span></b></div>`).join('');$('interpretation').textContent=trend==='BULLISH'?'Sample-feed bias is bullish. Look for a retest and volume confirmation; this is not a live signal.':trend==='BEARISH'?'Sample-feed bias is bearish. Watch support and avoid chasing a breakdown; this is not a live signal.':'Signals are mixed. A no-trade decision is valid until price confirms direction.';draw()}
-function render(){let unreal=positions.reduce((s,p)=>s+(p.mark-p.entry)*p.qty,0);$('cash').textContent='₹'+fmt(cash);$('pnl').textContent=(unreal>=0?'₹':'−₹')+fmt(Math.abs(unreal));$('pnl').className='metric '+(unreal>=0?'positive':'negative');$('openCount').textContent=positions.length+' open positions';$('positionMeta').textContent=positions.length+' open';$('positions').innerHTML=positions.length?positions.map(p=>`<tr><td>${p.name}</td><td>${p.qty}</td><td>₹${fmt(p.entry)}</td><td>₹${fmt(p.mark)}</td><td class="${p.mark>=p.entry?'positive':'negative'}">${p.mark>=p.entry?'+':'−'}₹${fmt(Math.abs((p.mark-p.entry)*p.qty))}</td><td><button class="btn ghost" onclick="closePos(${p.id})">Exit</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No paper positions yet</td></tr>';$('journal').innerHTML=journal.length?journal.slice().reverse().map(j=>`<tr><td>${j.time}</td><td>${j.action}</td><td>${j.name}</td><td>₹${fmt(j.price)}</td><td>${j.qty}</td><td class="${j.pnl>=0?'positive':'negative'}">${j.pnl===null?'—':(j.pnl>=0?'+':'−')+'₹'+fmt(Math.abs(j.pnl))}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Your simulated trades will appear here</td></tr>'}
-function log(action,p,price,pnl=null){journal.push({time:new Date().toLocaleTimeString(),action,name:p.name,price,qty:p.qty,pnl})}
-function buy(){let lots=Math.max(1,Math.min(5,+$('lots').value||1)),qty=lots*(+$('lotSize').value||65),price=+$('premium').value;if(!price||price<=0)return alert('Enter a valid simulated premium.');if(realised<=-Math.abs(+$('maxLoss').value))return alert('Daily realised-loss limit reached. New paper trades blocked.');let cost=qty*price;if(cost>cash)return alert('Insufficient paper cash.');let p={id:Date.now(),name:$('index').value+' '+$('strike').value+' '+$('contract').value,qty,entry:price,mark:price};positions.push(p);cash-=cost;log('BUY',p,price);render()}
-function closePos(id){let p=positions.find(x=>x.id===id);if(!p)return;let pnl=(p.mark-p.entry)*p.qty;cash+=p.mark*p.qty;realised+=pnl;log('EXIT',p,p.mark,pnl);positions=positions.filter(x=>x.id!==id);render()}
-function refresh(){let prev=last,move=rnd(-42,38);last+=move;let o=prev,c=last; candles.push({o,h:Math.max(o,c)+rnd(4,18),l:Math.min(o,c)-rnd(4,18),c});if(candles.length>64)candles.shift();positions.forEach(p=>{p.mark=Math.max(.05,p.mark+move*rnd(.12,.28))});analyse();render()}
-$('buy').onclick=buy;$('refresh').onclick=refresh;$('closeAll').onclick=()=>{positions.slice().forEach(p=>closePos(p.id))};document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-chart]').forEach(x=>x.classList.remove('active'));b.classList.add('active');chartMode=b.dataset.chart;draw()});$('index').onchange=()=>{makeData();analyse()};makeData();analyse();render();
-</script></body></html>
+const $ = id => document.getElementById(id);
+
+/*
+  IMPORTANT:
+  This endpoint currently returns simulated index snapshots.
+  It does not provide live NSE prices or historical candles.
+*/
+const API_URL =
+"https://oyster-app-lqjvz.ondigitalocean.app/api/market/indices";
+
+let candles = [];
+let positions = [];
+let journal = [];
+let cash = 50000;
+let realised = 0;
+let chartMode = "candles";
+let last = 25000;
+let previousApiPrice = null;
+
+function rnd(a,b) {
+  return a + Math.random() * (b-a);
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString("en-IN", {
+    maximumFractionDigits:2
+  });
+}
+
+function makeData(base) {
+  let p = base || 25000;
+  candles = [];
+
+  for(let i=0;i<64;i++) {
+    let o = p;
+    let c = o + rnd(-25,25);
+    let h = Math.max(o,c) + rnd(5,15);
+    let l = Math.min(o,c) - rnd(5,15);
+
+    candles.push({o,h,l,c});
+    p = c;
+  }
+
+  last = p;
+}
+
+function ema(period) {
+  let k = 2/(period+1);
+  let v = candles[0].c;
+
+  return candles.map((x,i) => {
+    v = i===0 ? x.c : x.c*k + v*(1-k);
+    return v;
+  });
+}
+
+function rsi() {
+  if(candles.length<15) return 50;
+
+  let gains=0,loss=0;
+
+  for(let i=candles.length-14;i<candles.length;i++) {
+    let d = candles[i].c-candles[i-1].c;
+    if(d>0) gains+=d;
+    else loss-=d;
+  }
+
+  if(loss===0) return 100;
+
+  let rs = (gains/14)/(loss/14);
+  return 100-100/(1+rs);
+}
+
+function draw() {
+  let canvas = $("chart");
+  let ctx = canvas.getContext("2d");
+  let w = canvas.width;
+  let h = canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  if(!candles.length) return;
+
+  let values = candles.flatMap(x => [x.h,x.l]);
+  let min = Math.min(...values)-20;
+  let max = Math.max(...values)+20;
+
+  let py = v => h-24-(v-min)/(max-min)*(h-42);
+  let step = w/candles.length;
+
+  ctx.strokeStyle="#203149";
+  ctx.lineWidth=1;
+
+  for(let i=0;i<5;i++) {
+    let y=15+i*(h-40)/4;
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(w,y);
+    ctx.stroke();
+
+    ctx.fillStyle="#7890ad";
+    ctx.font="11px sans-serif";
+    ctx.fillText(
+      (max-(max-min)*i/4).toFixed(0),5,y-3
+    );
+  }
+
+  if(chartMode==="line") {
+    ctx.beginPath();
+
+    candles.forEach((x,i) => {
+      let xx=i*step+step/2;
+      if(i) ctx.lineTo(xx,py(x.c));
+      else ctx.moveTo(xx,py(x.c));
+    });
+
+    ctx.strokeStyle="#d8e6fa";
+    ctx.lineWidth=2;
+    ctx.stroke();
+
+  } else {
+    candles.forEach((x,i) => {
+      let xx=i*step+step/2;
+      let color=x.c>=x.o?"#29d391":"#ff657a";
+
+      ctx.strokeStyle=color;
+      ctx.fillStyle=color;
+
+      ctx.beginPath();
+      ctx.moveTo(xx,py(x.h));
+      ctx.lineTo(xx,py(x.l));
+      ctx.stroke();
+
+      let top=py(Math.max(x.o,x.c));
+      let bottom=py(Math.min(x.o,x.c));
+
+      ctx.fillRect(
+        xx-step*.28,
+        top,
+        step*.56,
+        Math.max(2,bottom-top)
+      );
+    });
+  }
+
+  [ema(9),ema(21)].forEach((arr,j) => {
+    ctx.beginPath();
+
+    arr.forEach((v,i) => {
+      let xx=i*step+step/2;
+      if(i) ctx.lineTo(xx,py(v));
+      else ctx.moveTo(xx,py(v));
+    });
+
+    ctx.strokeStyle=j?"#f3bd58":"#67a8ff";
+    ctx.lineWidth=1.7;
+    ctx.stroke();
+  });
+}
+
+function analyse() {
+  if(!candles.length) return;
+
+  let e9=ema(9).at(-1);
+  let e21=ema(21).at(-1);
+  let r=rsi();
+
+  let trend =
+    e9>e21 && last>e9 ? "BULLISH" :
+    e9<e21 && last<e9 ? "BEARISH" :
+    "NEUTRAL";
+
+  $("price").textContent=fmt(last);
+  $("bias").textContent=trend;
+
+  $("bias").className="metric "+
+    (trend==="BULLISH"?"positive":
+    trend==="BEARISH"?"negative":"amber");
+
+  $("biasNote").textContent =
+    trend==="NEUTRAL"
+    ? "Mixed signals — wait for confirmation"
+    : trend+" momentum in displayed sample";
+
+  let proxy =
+    candles.reduce((s,x)=>s+x.c,0)/candles.length;
+
+  let green =
+    candles.slice(-10).filter(x=>x.c>=x.o).length;
+
+  let rows=[
+    ["EMA 9",fmt(e9),e9>e21?"Bullish":"Bearish"],
+    ["EMA 21",fmt(e21),"Reference"],
+    ["RSI (14)",r.toFixed(1),
+      r>55?"Bullish":r<45?"Bearish":"Neutral"],
+    ["VWAP proxy",fmt(proxy),last>proxy?"Above":"Below"],
+    ["Green candles",green+"/10",
+      green>=7?"Buyers active":
+      green<=3?"Sellers active":"Mixed"]
+  ];
+
+  $("readings").innerHTML=rows.map(x =>
+    `<div class="signal">
+      <span>${x[0]}</span>
+      <b>${x[1]} <span class="muted small">${x[2]}</span></b>
+    </div>`
+  ).join("");
+
+  $("interpretation").textContent =
+    "Technical readings use simulated candles. VWAP proxy is an average of closes, not volume-weighted VWAP. Historical live candles are not connected.";
+
+  draw();
+}
+
+async function loadMarket() {
+  $("refresh").disabled=true;
+  $("refresh").textContent="Loading...";
+  $("apiStatus").textContent="Connecting to backend...";
+
+  try {
+    const response=await fetch(API_URL);
+
+    if(!response.ok) {
+      throw new Error("HTTP "+response.status);
+    }
+
+    const data=await response.json();
+
+    if(!Array.isArray(data)) {
+      throw new Error("Invalid API response");
+    }
+
+    const selected=data.find(
+      x=>x.symbol===$("index").value
+    );
+
+    if(!selected) {
+      throw new Error("Selected index not found in API response");
+    }
+
+    const price=Number(selected.price);
+
+    if(!Number.isFinite(price)||price<=0) {
+      throw new Error("Invalid index price");
+    }
+
+    /*
+      Shift the sample candle series to the API price.
+      This does NOT create real historical candles.
+    */
+    if(candles.length) {
+      const delta=price-last;
+
+      candles=candles.map(x => ({
+        o:x.o+delta,
+        h:x.h+delta,
+        l:x.l+delta,
+        c:x.c+delta
+      }));
+    }
+
+    last=price;
+
+    if(previousApiPrice!==null) {
+      const change=price-previousApiPrice;
+
+      $("change").textContent =
+        (change>=0?"+":"")+fmt(change)+" since previous fetch";
+
+      $("change").className =
+        "small "+(change>=0?"positive":"negative");
+    } else {
+      $("change").textContent =
+        "API status: "+selected.status;
+    }
+
+    previousApiPrice=price;
+
+    analyse();
+    render();
+
+    $("apiStatus").textContent =
+      "● Backend connected · "+selected.status;
+
+    $("apiStatus").style.color="#29d391";
+
+  } catch(error) {
+    console.error(error);
+
+    $("apiStatus").textContent =
+      "● API error: "+error.message;
+
+    $("apiStatus").style.color="#ff657a";
+
+  } finally {
+    $("refresh").disabled=false;
+    $("refresh").textContent="Refresh market data";
+  }
+}
+
+function log(action,p,price,pnl=null) {
+  journal.push({
+    time:new Date().toLocaleTimeString(),
+    action,
+    name:p.name,
+    price,
+    qty:p.qty,
+    pnl
+  });
+}
+
+function buy() {
+  let lots=Math.max(
+    1,Math.min(5,Number($("lots").value)||1)
+  );
+
+  let lotSize=Number($("lotSize").value)||65;
+  let qty=lots*lotSize;
+  let price=Number($("premium").value);
+
+  if(!Number.isFinite(price)||price<=0) {
+    return alert("Enter a valid simulated premium.");
+  }
+
+  if(realised<=-Math.abs(Number($("maxLoss").value))) {
+    return alert("Daily realised-loss limit reached.");
+  }
+
+  let cost=qty*price;
+
+  if(cost>cash) {
+    return alert("Insufficient paper cash.");
+  }
+
+  let p={
+    id:Date.now(),
+    name:$("index").value+" "+
+      $("strike").value+" "+$("contract").value,
+    qty,
+    entry:price,
+    mark:price
+  };
+
+  positions.push(p);
+  cash-=cost;
+
+  log("BUY",p,price);
+  render();
+}
+
+function closePos(id) {
+  let p=positions.find(x=>x.id===id);
+  if(!p) return;
+
+  let pnl=(p.mark-p.entry)*p.qty;
+
+  cash+=p.mark*p.qty;
+  realised+=pnl;
+
+  log("EXIT",p,p.mark,pnl);
+
+  positions=positions.filter(x=>x.id!==id);
+  render();
+}
+
+function render() {
+  let unreal=positions.reduce(
+    (s,p)=>s+(p.mark-p.entry)*p.qty,0
+  );
+
+  $("cash").textContent="₹"+fmt(cash);
+
+  $("pnl").textContent=
+    (unreal>=0?"₹":"−₹")+fmt(Math.abs(unreal));
+
+  $("pnl").className=
+    "metric "+(unreal>=0?"positive":"negative");
+
+  $("openCount").textContent=
+    positions.length+" open positions";
+
+  $("positionMeta").textContent=
+    positions.length+" open";
+
+  $("positions").innerHTML=positions.length
+    ? positions.map(p=>`
+      <tr>
+        <td>${p.name}</td>
+        <td>${p.qty}</td>
+        <td>₹${fmt(p.entry)}</td>
+        <td>₹${fmt(p.mark)}</td>
+        <td class="${p.mark>=p.entry?"positive":"negative"}">
+          ${(p.mark>=p.entry?"+":"−")}₹${fmt(
+            Math.abs((p.mark-p.entry)*p.qty)
+          )}
+        </td>
+        <td>
+          <button class="btn ghost" onclick="closePos(${p.id})">
+            Exit
+          </button>
+        </td>
+      </tr>`
+    ).join("")
+    : '<tr><td colspan="6" class="empty">No paper positions yet</td></tr>';
+
+  $("journal").innerHTML=journal.length
+    ? journal.slice().reverse().map(j=>`
+      <tr>
+        <td>${j.time}</td>
+        <td>${j.action}</td>
+        <td>${j.name}</td>
+        <td>₹${fmt(j.price)}</td>
+        <td>${j.qty}</td>
+        <td>${j.pnl===null?"—":
+          (j.pnl>=0?"+":"−")+"₹"+fmt(Math.abs(j.pnl))}
+        </td>
+      </tr>`
+    ).join("")
+    : '<tr><td colspan="6" class="empty">Your simulated trades will appear here</td></tr>';
+}
+
+$("buy").onclick=buy;
+$("refresh").onclick=loadMarket;
+
+$("closeAll").onclick=()=>{
+  positions.slice().forEach(p=>closePos(p.id));
+};
+
+$("index").onchange=()=>{
+  previousApiPrice=null;
+  loadMarket();
+};
+
+document.querySelectorAll("[data-chart]").forEach(button=>{
+  button.onclick=()=>{
+    document.querySelectorAll("[data-chart]").forEach(b=>
+      b.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    chartMode=button.dataset.chart;
+    draw();
+  };
+});
+
+makeData(25000);
+analyse();
+render();
+loadMarket();
+</script>
+
+</body>
+</html>
