@@ -906,6 +906,45 @@ document.querySelectorAll("[data-chart]").forEach(button=>{
     draw();
   };
 });
+  const ANGEL_API =
+  "https://oyster-app-lqjvz.ondigitalocean.app/algotrade-ai-dashboard-backend/api/angelone";
+
+async function checkAngelStatus() {
+  try {
+    const response = await fetch(ANGEL_API + "/status");
+    const data = await response.json();
+
+    $("angelStatus").textContent = data.connected
+      ? "● ANGEL ONE · CONNECTED"
+      : "● ANGEL ONE · NOT CONNECTED";
+  } catch (error) {
+    $("angelStatus").textContent = "● ANGEL ONE · STATUS UNAVAILABLE";
+  }
+}
+
+$("angelConnect").onclick = async () => {
+  const button = $("angelConnect");
+
+  button.disabled = true;
+  button.textContent = "Connecting...";
+
+  try {
+    const response = await fetch(ANGEL_API + "/connect", {
+      method: "POST"
+    });
+
+    const data = await response.json();
+    $("angelStatus").textContent = data.message;
+
+  } catch (error) {
+    $("angelStatus").textContent = "Connection request failed.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Connect Angel One";
+  }
+};
+
+checkAngelStatus();
 
 makeData(25000);
 analyse();
