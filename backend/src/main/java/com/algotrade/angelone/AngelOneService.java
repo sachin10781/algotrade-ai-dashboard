@@ -26,7 +26,9 @@ public class AngelOneService {
         "https://apiconnect.angelone.in/rest/auth/angelbroking/user/v1/loginByPassword";
 
     private final ObjectMapper mapper = new ObjectMapper();
-    private final HttpClient httpClient = HttpClient.newHttpClient();
+    private final HttpClient httpClient = HttpClient.newBuilder()
+    .connectTimeout(java.time.Duration.ofSeconds(15))
+    .build();
 
     @Value("${ANGEL_API_KEY}")
     private String apiKey;
@@ -57,6 +59,7 @@ public class AngelOneService {
         );
 
         HttpRequest request = HttpRequest.newBuilder()
+            .timeout(java.time.Duration.ofSeconds(30))
             .uri(URI.create(LOGIN_URL))
             .header("Content-Type", "application/json")
             .header("Accept", "application/json")
