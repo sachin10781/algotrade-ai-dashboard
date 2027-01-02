@@ -3,7 +3,6 @@ package com.algotrade.angelone;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -14,21 +13,35 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class AngelOneService {
 
+    private static final String BASE_URL =
+        "https://apiconnect.angelone.in";
+
     private static final String LOGIN_URL =
-        "https://apiconnect.angelone.in/rest/auth/angelbroking/user/v1/loginByPassword";
+        BASE_URL + "/rest/auth/angelbroking/user/v1/loginByPassword";
+
+    private static final String QUOTE_URL =
+        BASE_URL + "/rest/secure/angelbroking/market/v1/quote/";
+
+    private static final String CANDLE_URL =
+        BASE_URL + "/rest/secure/angelbroking/historical/v1/getCandleData";
+
+    private static final String NIFTY_TOKEN = "99926000";
+    private static final String BANKNIFTY_TOKEN = "99926009";
+    private static final String FINNIFTY_TOKEN = "99926037";
 
     private final ObjectMapper mapper = new ObjectMapper();
+
     private final HttpClient httpClient = HttpClient.newBuilder()
-    .connectTimeout(java.time.Duration.ofSeconds(15))
-    .build();
+        .connectTimeout(Duration.ofSeconds(15))
+        .build();
 
     @Value("${ANGEL_API_KEY}")
     private String apiKey;
@@ -46,6 +59,8 @@ public class AngelOneService {
     private volatile String refreshToken;
     private volatile String feedToken;
 
+    // ---------------- AUTHENTICATION ----------------
+
     public synchronized boolean authenticate() throws Exception {
 
         String totp = generateTotp(totpSecret);
@@ -59,7 +74,7 @@ public class AngelOneService {
         );
 
         HttpRequest request = HttpRequest.newBuilder()
-            .timeout(java.time.Duration.ofSeconds(30))
+            .timeout(Duration.ofSeconds(30))
             .uri(URI.create(LOGIN_URL))
             .header("Content-Type", "application/json")
             .header("Accept", "application/json")
@@ -105,6 +120,102 @@ public class AngelOneService {
         );
     }
 
+    // ---------------- LIVE INDEX QUOTES ----------------
+
+    public JsonNode getIndexQuotes() throws Exception {
+
+        requireAuthentication();
+
+        Map<String, Object> body = Map.of(
+            "mode", "FULL",
+            "exchangeTokens", Map.of(
+                "NSE", List.of(
+                    NIFTY_TOKEN,
+                    BANKNIFTY_TOKEN,
+                    FINNIFTY_TOKEN
+                )
+            )
+        );
+
+        return sendSecurePost(QUOTE_URL, body);
+    }
+
+    // ---------------- HISTORICAL CANDLES ----------------
+
+    public JsonNode getCandles(
+            String symbolToken,
+            String interval,
+            String fromDate,
+            String toDate) throws Exception {
+
+        requireAuthentication();
+
+        Map<String, Object> body = Map.of(
+            "exchange", "NSE",
+            "symboltoken", symbolToken,
+            "interval", interval,
+            "fromdate", fromDate,
+            "todate", toDate
+        );
+
+        return sendSecurePost(CANDLE_URL, body);
+    }
+
+    // ---------------- SECURE API REQUEST ----------------
+
+    private JsonNode sendSecurePost(
+            String url,
+            Map<String, Object> body) throws Exception {
+
+        String requestBody = mapper.writeValueAsString(body);
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .timeout(Duration.ofSeconds(30))
+            .uri(URI.create(url))
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json")
+            .header("X-UserType", "USER")
+            .header("X-SourceID", "WEB")
+            .header("X-PrivateKey", apiKey)
+            .header("X-ClientLocalIP", "127.0.0.1")
+            .header("X-ClientPublicIP", "127.0.0.1")
+            .header("X-MACAddress", "00:00:00:00:00:00")
+            .header("Authorization", "Bearer " + jwtToken)
+            .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+            .build();
+
+        HttpResponse<String> response = httpClient.send(
+            request,
+            HttpResponse.BodyHandlers.ofString()
+        );
+
+        JsonNode result = mapper.readTree(response.body());
+
+        if (response.statusCode() != 200
+                || !result.path("status").asBoolean(false)) {
+
+            throw new IllegalStateException(
+                "Angel One market API failed. HTTP status: "
+                    + response.statusCode()
+                    + ", error: "
+                    + result.path("message").asText("Unknown error")
+            );
+        }
+
+        return result;
+    }
+
+    private void requireAuthentication() {
+
+        if (!isAuthenticated()) {
+            throw new IllegalStateException(
+                "Angel One is not authenticated. Connect first."
+            );
+        }
+    }
+
+    // ---------------- TOTP ----------------
+
     private String generateTotp(String secret) throws Exception {
 
         byte[] key = decodeBase32(secret);
@@ -135,6 +246,7 @@ public class AngelOneService {
     private byte[] decodeBase32(String secret) {
 
         String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
         String value = secret.replace(" ", "")
             .replace("=", "")
             .toUpperCase();
@@ -146,6 +258,7 @@ public class AngelOneService {
         int bitsLeft = 0;
 
         for (char c : value.toCharArray()) {
+
             int index = alphabet.indexOf(c);
 
             if (index < 0) {
@@ -158,13 +271,17 @@ public class AngelOneService {
             bitsLeft += 5;
 
             if (bitsLeft >= 8) {
-                output.write((buffer >> (bitsLeft - 8)) & 0xff);
+                output.write(
+                    (buffer >> (bitsLeft - 8)) & 0xff
+                );
                 bitsLeft -= 8;
             }
         }
 
         return output.toByteArray();
     }
+
+    // ---------------- SESSION STATUS ----------------
 
     public boolean isAuthenticated() {
         return jwtToken != null && !jwtToken.isBlank();
